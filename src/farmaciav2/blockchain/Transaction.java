@@ -1,6 +1,10 @@
 package farmaciav2.blockchain;
 
-public class Transaction {  // 🔹 Debe ser public
+import java.io.Serializable;
+
+public class Transaction implements Serializable{  // 🔹 Debe ser public
+    
+    private static final long serialVersionUID = 11;
     private int id;
     private String tipo;
     private String detalle;

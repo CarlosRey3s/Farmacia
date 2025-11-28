@@ -1,0 +1,39 @@
+Thu Nov 20 12:37:49 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Thu Nov 20 12:37:55 CST 2025 - BlockChain inicializada. Tamaño: 6
+Thu Nov 20 12:37:55 CST 2025 - Servidor CENTRAL INICIADO.
+Thu Nov 20 12:37:55 CST 2025 - Servidor CENTRAL escuchando en 192.168.1.6:9000
+Thu Nov 20 12:38:09 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Thu Nov 20 12:38:32 CST 2025 - BlockChain inicializada. Tamaño: 6
+Thu Nov 20 12:38:32 CST 2025 - Servidor CENTRAL INICIADO.
+Thu Nov 20 12:38:32 CST 2025 - Servidor CENTRAL escuchando en 192.168.1.6:5000
+Thu Nov 20 12:39:03 CST 2025 - Registro manual agregado: txtNeighborName@192.168.1.6:5000
+Thu Nov 20 12:40:01 CST 2025 - [RECV][String] hola (desde 192.168.1.6)
+Thu Nov 20 12:40:01 CST 2025 - [SEND] a 192.168.1.6:5000 -> hola
+Thu Nov 20 12:40:01 CST 2025 - [SEND] a 192.168.1.6:5000 -> OK
+Fri Nov 21 18:59:18 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Fri Nov 21 18:59:37 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Fri Nov 21 18:59:57 CST 2025 - BlockChain inicializada. Tamaño: 6
+Fri Nov 21 18:59:57 CST 2025 - Servidor CENTRAL INICIADO.
+Fri Nov 21 18:59:57 CST 2025 - Servidor CENTRAL escuchando en 10.20.4.179:9000
+Fri Nov 21 19:00:49 CST 2025 - BlockChain inicializada. Tamaño: 6
+Fri Nov 21 19:00:49 CST 2025 - Servidor CENTRAL INICIADO.
+Fri Nov 21 19:00:49 CST 2025 - Servidor CENTRAL escuchando en 10.20.4.179:5000
+Fri Nov 21 19:01:13 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Fri Nov 21 19:01:26 CST 2025 - BlockChain inicializada. Tamaño: 6
+Fri Nov 21 19:01:26 CST 2025 - Servidor CENTRAL INICIADO.
+Fri Nov 21 19:01:26 CST 2025 - Servidor CENTRAL escuchando en 10.20.4.179:5000
+Fri Nov 21 19:01:57 CST 2025 - Registro manual agregado: txtNeighborName@10.20.4.179:5000
+Fri Nov 21 19:02:41 CST 2025 - Puerto destino inválido.
+Fri Nov 21 19:02:58 CST 2025 - [SEND] a 10.20.4.179:5000 -> hola
+Fri Nov 21 19:02:58 CST 2025 - [SEND] a 10.20.4.179:5000 -> OK
+Fri Nov 21 19:02:58 CST 2025 - [RECV][String] hola (desde 10.20.4.179)
+Fri Nov 21 19:07:40 CST 2025 - Servidor detenido.
+Fri Nov 21 19:07:40 CST 2025 - Listener finalizado.
+Mon Nov 24 09:51:54 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Mon Nov 24 09:52:04 CST 2025 - BlockChain inicializada. Tamaño: 6
+Mon Nov 24 09:52:04 CST 2025 - Servidor CENTRAL INICIADO.
+Mon Nov 24 09:52:04 CST 2025 - Servidor CENTRAL escuchando en 192.168.1.6:9000
+Mon Nov 24 09:53:03 CST 2025 - Servidor central listo. Configure puerto y presione Start.
+Mon Nov 24 09:53:06 CST 2025 - BlockChain inicializada. Tamaño: 6
+Mon Nov 24 09:53:06 CST 2025 - Servidor CENTRAL INICIADO.
+Mon Nov 24 09:53:06 CST 2025 - Servidor CENTRAL escuchando en 192.168.1.6:9000

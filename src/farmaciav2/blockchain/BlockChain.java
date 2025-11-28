@@ -8,6 +8,7 @@ package farmaciav2.blockchain;
 
 
 import conexion.BlockDAO;
+import java.io.Serializable;
 
 import java.util.ArrayList;
 
@@ -17,16 +18,20 @@ import java.util.ArrayList;
  * Se encarga de crear, validar y mostrar los bloques.
  * Autor: PC
  */
-public class BlockChain {
+public class BlockChain implements Serializable{
+    
+    private static final long serialVersionUID = 11;
 
     private ArrayList<Block> blocks; // Lista de bloques
     public int difficulty = 4;       // Dificultad de minado
-    private BlockDAO dao = new BlockDAO();
-
+   
+   // private BlockDAO dao = new BlockDAO();
+    private transient BlockDAO dao;
     // -------------------
     // Constructor
     // -------------------
     public BlockChain() {
+        dao = new BlockDAO();
         // Cargar bloques desde la base de datos
         blocks = dao.obtenerTodos();
 
@@ -74,13 +79,13 @@ public class BlockChain {
 
             // Validar hash
             if (!current.getHash().equals(current.calculateHash())) {
-                System.out.println("❌ Hash inválido en bloque #" + i);
+                System.out.println(" Hash inválido en bloque #" + i);
                 return false;
             }
 
             // Validar enlace al bloque anterior
             if (!current.getPreviousHash().equals(previous.getHash())) {
-                System.out.println("❌ Enlace roto con bloque anterior en bloque #" + i);
+                System.out.println(" Enlace roto con bloque anterior en bloque #" + i);
                 return false;
             }
         }
@@ -129,6 +134,25 @@ public class BlockChain {
         }
         return sb.toString();
     }
+   
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     
     /**
  * Auditoría completa de la blockchain.
@@ -164,10 +188,5 @@ public void auditarCadena() {
     }
 
     System.out.println("🔍 Auditoría finalizada.");
-}
-
-    
-    
-    
-    
+  }       
 }

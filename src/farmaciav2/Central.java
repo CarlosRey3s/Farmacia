@@ -9,28 +9,56 @@ import farmaciav2.blockchain.Block;
 import java.util.Date;
 import javax.swing.JOptionPane;
 import farmaciav2.blockchain.BlockChain;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
+import java.io.PrintWriter;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.net.UnknownHostException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.SwingUtilities;
+import network.LocalServer;
+import network.ClientFarmaciaCentral;
+
 
 
 /**
  *
  * @author PC de ASTRID PEREZ
  */
-public class Cliente extends javax.swing.JFrame {
+public class Central extends javax.swing.JFrame {
 private FarmaciasV2 farmacias = new FarmaciasV2("Farmacia Central");
 private javax.swing.JComboBox<String> comboProductosPadre;
 private javax.swing.JComboBox<String> comboSucursales;
 
+private ClientFarmaciaCentral clientNet;
+private LocalServer localServer;
+
+private final String serverHost ="192.168.1.6";
+private final int serverPort = 5000;
+private int localListenPort;
+
+
+
 private static BlockChain blockchain = new BlockChain();
-
-
-
     /**
      * Creates new form Cliente
      */
-    public Cliente() {
+     
+  private String nombreSucursal;
+   
+     public Central(String nombreSucursal){
         initComponents();
+        this.farmacias = new FarmaciasV2(nombreSucursal);
+        this.blockchain = new BlockChain();
+        this.setTitle("Sucursal: " + nombreSucursal);
+    }
+    public Central() {
+        initComponents();
+        
         blockchain.auditarCadena();
+        
         // Centrar el JFrame en la pantalla
         this.setLocationRelativeTo(null);
     
@@ -47,6 +75,27 @@ private static BlockChain blockchain = new BlockChain();
         
         // Inicializar el JTextField con Farmacia Central
         lbFarmaciaSeleccionada.setText(farmacias.getNombre());
+     //   this.localServer = new CentralLocalServer(5000, this.blockchain);
+     //   this.localServer.start();
+        
+        // Inicializar cliente de red para comunicarse con el Servidor Central
+        this.clientNet = new ClientFarmaciaCentral(farmacias.getNombre(), serverHost,
+                serverPort, 5000);
+        
+        // Registrar la farmacia central en el Servidor Central
+        boolean regOk = false;
+            try {
+                regOk = clientNet.register(InetAddress.getLocalHost().getHostAddress());
+            } catch (UnknownHostException ex) {
+                Logger.getLogger(Central.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        if (regOk) jTextArea1.append("Registrado en Servidor Central: " + serverHost + ":" + serverPort);
+        else jTextArea1.append("FALLÓ registro en Servidor Central.");
+        
+       // Sincronización completa (opción C: pedir todo)
+        clientNet.requestFullBlockchain();
+        // El servidor responderá por la conexión a tu localServer (OK|INVENTORY|<texto>)
+
         
         //Listener para actualizar el JTextField al cambiar selección
         comboSucursales.addActionListener(e -> {
@@ -78,7 +127,7 @@ private static BlockChain blockchain = new BlockChain();
         jLabel7 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jButton3 = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
+        AgregarProducto = new javax.swing.JButton();
         jTextField1 = new javax.swing.JTextField();
         jTextField2 = new javax.swing.JTextField();
         jTextField3 = new javax.swing.JTextField();
@@ -88,7 +137,7 @@ private static BlockChain blockchain = new BlockChain();
         jTextField8 = new javax.swing.JTextField();
         jLabel3 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        jButton2 = new javax.swing.JButton();
+        AgregarSucursal = new javax.swing.JButton();
         lbFarmaciaSeleccionada = new javax.swing.JLabel();
         btnEncriptar = new javax.swing.JButton();
         btnDesencriptar = new javax.swing.JButton();
@@ -97,6 +146,7 @@ private static BlockChain blockchain = new BlockChain();
         jScrollPane2 = new javax.swing.JScrollPane();
         jTextArea2 = new javax.swing.JTextArea();
         ValidarBlockchain = new javax.swing.JButton();
+        btnAgregar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -137,10 +187,10 @@ private static BlockChain blockchain = new BlockChain();
             }
         });
 
-        jButton1.setText("Agregar Producto");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
+        AgregarProducto.setText("Agregar Producto");
+        AgregarProducto.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1AgregarProducto(evt);
+                AgregarProductoAgregarProducto(evt);
             }
         });
 
@@ -160,10 +210,10 @@ private static BlockChain blockchain = new BlockChain();
         jLabel8.setText("ML / GRAMOS");
         jLabel8.setName("PRESENTACION"); // NOI18N
 
-        jButton2.setText("Agregar Sucursal");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        AgregarSucursal.setText("Agregar Sucursal");
+        AgregarSucursal.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                AgregarSucursalActionPerformed(evt);
             }
         });
 
@@ -199,80 +249,79 @@ private static BlockChain blockchain = new BlockChain();
             }
         });
 
+        btnAgregar.setText("btnEnvios");
+        btnAgregar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAgregarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
+                .addGap(17, 17, 17)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(191, 191, 191)
-                        .addComponent(jButton3)
-                        .addGap(66, 66, 66)
-                        .addComponent(jButton5))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(17, 17, 17)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addComponent(jLabel10)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(lbFarmaciaSeleccionada, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(116, 116, 116)
-                                        .addComponent(jLabel9))))
-                            .addGroup(layout.createSequentialGroup()
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jLabel10)
+                        .addGroup(layout.createSequentialGroup()
+                            .addComponent(lbFarmaciaSeleccionada, javax.swing.GroupLayout.PREFERRED_SIZE, 163, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGap(440, 440, 440)
+                            .addComponent(jLabel9)))
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jScrollPane2)
+                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                     .addComponent(btnEncriptar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(btnDesencriptar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(ValidarBlockchain, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(jLabel1)
-                                            .addComponent(jLabel7)
-                                            .addComponent(jLabel2))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                        .addGap(44, 44, 44)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addComponent(jLabel3)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                                .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addComponent(jLabel5)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addComponent(jLabel8)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addComponent(jLabel6)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addComponent(jLabel4)
-                                                .addGap(9, 9, 9)
-                                                .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGap(38, 38, 38)
-                                        .addComponent(jButton1)
-                                        .addGap(87, 87, 87)
-                                        .addComponent(jButton4)))
-                                .addGap(36, 36, 36))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 417, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 650, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(0, 0, Short.MAX_VALUE)))))
-                .addGap(65, 65, 65))
+                                    .addComponent(AgregarSucursal, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(ValidarBlockchain, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addComponent(btnAgregar, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGap(81, 81, 81)
+                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(layout.createSequentialGroup()
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                        .addComponent(jLabel1)
+                                        .addComponent(jLabel7)
+                                        .addComponent(jLabel2))
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(jTextField2, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGap(44, 44, 44)
+                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                            .addComponent(jLabel3)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                            .addComponent(jTextField7, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                            .addComponent(jLabel5)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                            .addComponent(jTextField6, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                            .addComponent(jLabel8)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                            .addComponent(jTextField9, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                            .addComponent(jLabel6)
+                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                            .addComponent(jTextField8, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                            .addComponent(jLabel4)
+                                            .addGap(9, 9, 9)
+                                            .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                                .addGroup(layout.createSequentialGroup()
+                                    .addGap(38, 38, 38)
+                                    .addComponent(AgregarProducto)
+                                    .addGap(87, 87, 87)
+                                    .addComponent(jButton4))))))
+                .addContainerGap(57, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -280,15 +329,14 @@ private static BlockChain blockchain = new BlockChain();
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addGap(16, 16, 16)
-                        .addComponent(lbFarmaciaSeleccionada, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(29, 29, 29)
-                        .addComponent(jLabel9)))
-                .addGap(9, 9, 9)
-                .addComponent(jLabel10)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lbFarmaciaSeleccionada, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(14, 14, 14)
+                                .addComponent(jLabel9)))
                         .addGap(18, 18, 18)
+                        .addComponent(jLabel10)
+                        .addGap(40, 40, 40)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -320,33 +368,37 @@ private static BlockChain blockchain = new BlockChain();
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jTextField4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4))
-                        .addGap(39, 39, 39)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jButton1)
-                            .addComponent(jButton4))
-                        .addGap(18, 18, 18))
+                            .addComponent(jLabel4)))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addComponent(jButton2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(88, 88, 88)
+                        .addComponent(AgregarSucursal)
+                        .addGap(19, 19, 19)
+                        .addComponent(btnAgregar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnEncriptar)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnDesencriptar)
-                        .addGap(18, 18, 18)
-                        .addComponent(ValidarBlockchain)
-                        .addGap(28, 28, 28)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(ValidarBlockchain)))
+                .addGap(1, 1, 1)
+                .addComponent(jButton5)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 343, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 40, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jButton3)
-                    .addComponent(jButton5))
-                .addGap(18, 18, 18))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(AgregarProducto)
+                            .addComponent(jButton4))
+                        .addGap(17, 17, 17))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jButton3)
+                        .addGap(18, 18, 18)))
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 214, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(10, Short.MAX_VALUE))
         );
 
-        jButton2.getAccessibleContext().setAccessibleName("AgregarSucursal");
+        AgregarSucursal.getAccessibleContext().setAccessibleName("AgregarSucursal");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -372,7 +424,6 @@ private static BlockChain blockchain = new BlockChain();
             FarmaciasV2 farmaciaDestino = farmacias.getNombre().equals(nombreFarmacia)
                                           ? farmacias
                                           : farmacias.getSucursalPorNombre(nombreFarmacia);
-
             if (farmaciaDestino == null) {
                 JOptionPane.showMessageDialog(this, "Farmacia seleccionada no encontrada");
                 return;
@@ -492,7 +543,7 @@ private static BlockChain blockchain = new BlockChain();
         jTextArea2.setText(n);
     }//GEN-LAST:event_jButton3verProducto
 
-    private void jButton1AgregarProducto(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1AgregarProducto
+    private void AgregarProductoAgregarProducto(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AgregarProductoAgregarProducto
         try {
             // 1️⃣ Leer datos del producto padre
             String codigo = jTextField1.getText().trim();
@@ -530,7 +581,15 @@ private static BlockChain blockchain = new BlockChain();
                 // Minar bloque
                 nuevoBloque.mineBlock(blockchain.difficulty);
                 // Añadir bloque a la cadena
-                blockchain.getBlocks().add(nuevoBloque);
+                blockchain.addBlock(nuevoBloque);
+                //blockchain.getBlocks().add(nuevoBloque);
+                
+                clientNet.sendStringToServer("BLOCK|"+ nombreSucursal);
+                boolean enviado = clientNet.sendBlockToServer(nuevoBloque);
+                
+                if (enviado) 
+                    JOptionPane.showInputDialog("Bloque enviado al servidor central.");  
+                else  JOptionPane.showInputDialog("Error: no se pudo enviar bloque al servidor.");
 
                 System.out.println("✅ Producto padre registrado en la blockchain correctamente.");
             } else {
@@ -545,16 +604,18 @@ private static BlockChain blockchain = new BlockChain();
         }
 
 
-    }//GEN-LAST:event_jButton1AgregarProducto
+    }//GEN-LAST:event_AgregarProductoAgregarProducto
 
     private void jTextField8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField8ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField8ActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void AgregarSucursalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AgregarSucursalActionPerformed
         String nombreSucursal = JOptionPane.showInputDialog(this, "Ingrese el nombre de la sucursal:");
         if (nombreSucursal == null || nombreSucursal.trim().isEmpty()) return;
-
+         
+        nombreSucursal = nombreSucursal.trim();
+        
         // Crear y agregar la sucursal
         FarmaciasV2 sucursal = new FarmaciasV2(nombreSucursal.trim());
         farmacias.agregarSucursal(sucursal);
@@ -562,6 +623,44 @@ private static BlockChain blockchain = new BlockChain();
 
         JOptionPane.showMessageDialog(this, "Sucursal agregada correctamente");
 
+        // 3 ASIGNAR PUERTO AUTOMATICO
+        int puertoLibre = obtenerPuertoLibre();
+        String ipLocal = obtenerIPLocal();
+        
+        System.out.println("Sucursal "+ nombreSucursal + "usara puerto: " + puertoLibre);
+        
+        //CREAR VENTANA DE SUCURSAL
+        Central nuevaSucursalGUI = new Central(nombreSucursal);
+        nuevaSucursalGUI.setTitle("Sucursal: " + nombreSucursal);
+        
+            // Asignar su puerto local
+        nuevaSucursalGUI.localListenPort = puertoLibre;
+
+        // 5. CREAR SERVIDOR LOCAL DE ESA SUCURSAL
+        nuevaSucursalGUI.localServer = new LocalServer(
+        puertoLibre,
+        nuevaSucursalGUI.blockchain
+         );
+        nuevaSucursalGUI.localServer.start();
+        
+        // 6. CREAR su cliente de red (conecta con el servidor central)
+        nuevaSucursalGUI.clientNet = new ClientFarmaciaCentral(
+        nombreSucursal,        // nombre nodo
+        this.serverHost,       // host del servidor central
+        this.serverPort,       // puerto del servidor central
+        puertoLibre            // su puerto local
+    );
+    
+    // 7. ENVIAR REGISTER AL SERVIDOR CENTRAL
+    boolean registrado = nuevaSucursalGUI.clientNet.register(ipLocal);
+    
+    if (!registrado) {
+        JOptionPane.showMessageDialog(this, 
+            "⚠ No se pudo registrar la sucursal en el servidor central");
+    }
+        
+        
+        
         // 🔗 Registrar en blockchain
         if (blockchain != null) {
             // Crear nuevo bloque con previousHash del último bloque
@@ -569,21 +668,39 @@ private static BlockChain blockchain = new BlockChain();
             // Agregar la transacción de registro de sucursal
             nuevoBloque.addTransaction("Registro de Sucursal",
                 "Sucursal creada: " + nombreSucursal.trim()
-            );
-            // Minar bloque
-           // nuevoBloque.mineBlock(blockchain.difficulty);
-            // Añadir bloque a la cadena
-           // blockchain.getBlocks().add(nuevoBloque);
+            );       
             // Añadir bloque a la cadena y guardarlo en la BD
             blockchain.addBlock(nuevoBloque);
-
+            
+            
             System.out.println("Sucursal registrada en la blockchain correctamente.");
+            
+            /*String mensaje ="Block "+ nuevoBloque.getIndex()+ " .Transacccion: -Tipo Registro de Sucursal | Detalle: "+
+                    "Sucursal creada: "+ nombreSucursal.trim()
+                    + "( "+ farmacias.getNombre()+ " --> "+ nombreSucursal.trim() + " )";
+                     enviarAlServidor(mensaje);
+                     
+                      if (clientNet == null) {
+                        JOptionPane.showMessageDialog(this, "El cliente no está conectado.");
+                        return;
+                      }
+
+                    try {
+                        clientNet.sendBlockToServer(nuevoBloque);
+                    } catch (Exception e) {
+                        JOptionPane.showMessageDialog(this, "Error enviando el bloque: " + e.getMessage());
+                    }
+             
+  
+                    //clientNet.sendBlockToServer(nuevoBloque);*/
+        
         } else {
             System.err.println("️Blockchain no inicializado. No se registró el bloque.");
         }
+           
+         
 
-
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_AgregarSucursalActionPerformed
 
     private void btnEncriptarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEncriptarActionPerformed
         // TODO add your handling code here:
@@ -607,7 +724,7 @@ private static BlockChain blockchain = new BlockChain();
         SwingUtilities.invokeLater(() -> {
             JOptionPane.showMessageDialog(
                 null,
-                valida ? "✅ Blockchain íntegra y confiable" : "❌ Blockchain alterada o corrupta",
+                valida ? " Blockchain íntegra y confiable" : " Blockchain alterada o corrupta",
                 "Validación de Blockchain",
                 valida ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE
             );
@@ -615,6 +732,32 @@ private static BlockChain blockchain = new BlockChain();
     }).start();
     
     }//GEN-LAST:event_ValidarBlockchainActionPerformed
+
+    private void btnAgregarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAgregarActionPerformed
+            String nombreSeleccionado = (String) comboSucursales.getSelectedItem();
+        if (nombreSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Seleccione una sucursal.");
+            return;
+        }
+
+        // Buscar el objeto sucursal real
+        FarmaciasV2 sucursalObj;
+
+        if (farmacias.getNombre().equalsIgnoreCase(nombreSeleccionado)) {
+            sucursalObj = farmacias;
+        } else {
+            sucursalObj = farmacias.getSucursalPorNombre(nombreSeleccionado);
+        }
+
+        if (sucursalObj == null) {
+            JOptionPane.showMessageDialog(this, "Sucursal no encontrada: " + nombreSeleccionado);
+            return;
+        }
+
+        // abrir
+        JFrameSucursal ventana = new JFrameSucursal(sucursalObj);
+        ventana.setVisible(true);
+    }//GEN-LAST:event_btnAgregarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -633,31 +776,33 @@ private static BlockChain blockchain = new BlockChain();
                 }
             }
         } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(Cliente.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(Central.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(Cliente.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(Central.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(Cliente.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(Central.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(Cliente.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(Central.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
+        //</editor-fold>
         //</editor-fold>
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
-                new Cliente().setVisible(true);
+                new Central().setVisible(true);
             }
         });
     }
 
    
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton AgregarProducto;
+    private javax.swing.JButton AgregarSucursal;
     private javax.swing.JButton ValidarBlockchain;
+    private javax.swing.JButton btnAgregar;
     private javax.swing.JButton btnDesencriptar;
     private javax.swing.JButton btnEncriptar;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
     private javax.swing.JButton jButton5;
@@ -696,6 +841,63 @@ private static BlockChain blockchain = new BlockChain();
             jTextField8.setText("");
             jTextField9.setText("");
     }
+    
+    private void enviarAlServidor(String mensaje) {
+      try (Socket socket = new Socket(serverHost, serverPort);
+           ObjectOutputStream   out = new ObjectOutputStream(socket.getOutputStream())) {
+          out.writeObject(mensaje);
+          out.flush();
+      } catch (IOException e) {
+          System.err.println(" No se pudo enviar el mensaje al servidor: " + e.getMessage());
+      }
+    }
+
+    private int obtenerPuertoLibre(){
+        try(java.net.ServerSocket socket = new java.net.ServerSocket(0)){
+            return socket.getLocalPort();//
+        }catch (Exception e){
+            throw new RuntimeException("No se pudo obtener un puerto libre", e);
+        }
+    }
+    
+    private String obtenerIPLocal(){
+        try{
+            return java.net.Inet4Address.getLocalHost().getHostAddress();
+        }catch(Exception e){
+            return "127.0.0.1";
+        }
+    }
+    
+    public boolean sendStringToServer(String message) {
+    try (Socket socket = new Socket(serverHost, serverPort);
+         ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream())) {
+
+        oos.writeObject(message);
+        oos.flush();
+        return true;
+
+    } catch (Exception e) {
+        System.err.println("Error enviando STRING al servidor: " + e.getMessage());
+        return false;
+    }
+}
+    
+    public boolean sendBlockToServer(Block block) {
+    try (Socket socket = new Socket(serverHost, serverPort);
+         ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream())) {
+
+        oos.writeObject(block);
+        oos.flush();
+        return true;
+
+    } catch (Exception e) {
+        System.err.println("Error enviando BLOCK al servidor: " + e.getMessage());
+        return false;
+    }
+}
+
+
+    
 }
 
 

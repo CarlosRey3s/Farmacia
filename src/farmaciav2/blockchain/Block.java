@@ -1,4 +1,5 @@
 package farmaciav2.blockchain;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -7,7 +8,9 @@ import java.util.List;
  * Clase que define la estructura y comportamiento de un bloque en la blockchain.
  * Autor: PC
  */
-public class Block {
+public class Block implements Serializable {
+    
+    private static final long serialVersionUID = 11;
     private int index;
     private String hash;
     private String previousHash;
@@ -79,4 +82,12 @@ public class Block {
     public void setNonce(int nonce) { this.nonce = nonce; }
     public void setTimeStamp(long timeStamp) { this.timeStamp = timeStamp; }
     public void setTransactions(ArrayList<Transaction> transactions) { this.transactions = transactions; }
+
+    public int getId() {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    public Object getTransaction(int i) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

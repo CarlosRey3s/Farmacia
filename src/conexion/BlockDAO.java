@@ -40,7 +40,7 @@ public class BlockDAO {
             bloqueId = rs.getInt(1);
         }
 
-        System.out.println("✅ Bloque #" + block.getIndex() + " insertado correctamente en la BD con ID: " + bloqueId);
+        System.out.println(" Bloque #" + block.getIndex() + " insertado correctamente en la BD con ID: " + bloqueId);
 
         // 2️⃣ Insertar transacciones del bloque
         for (Transaction t : block.getTransactions()) {
@@ -51,10 +51,10 @@ public class BlockDAO {
         }
 
         psTransaccion.executeBatch(); // Ejecutar todas las transacciones
-        System.out.println("✅ Transacciones del bloque insertadas correctamente en la BD.");
+        System.out.println(" Transacciones del bloque insertadas correctamente en la BD.");
 
     } catch (SQLException e) {
-        System.err.println("❌ Error al insertar bloque o transacciones: " + e.getMessage());
+        System.err.println(" Error al insertar bloque o transacciones: " + e.getMessage());
         e.printStackTrace();
     }
 }
@@ -86,7 +86,7 @@ public class BlockDAO {
             }
 
         } catch (SQLException e) {
-            System.err.println("❌ Error al obtener los bloques:");
+            System.err.println("Error al obtener los bloques:");
             e.printStackTrace();
         }
 
